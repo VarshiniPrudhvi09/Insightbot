@@ -1,0 +1,15 @@
+langchain
+langchain-community
+langchain-groq
+langchain-google-genai
+langchain-anthropic
+langchain-core
+tavily-python
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+flask
+chromadb
+sentence-transformers
+langchain-chroma

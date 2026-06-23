@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InsightBot</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">🔍</span>
+          <span class="logo-text">InsightBot</span>
+        </div>
+      </div>
+      <button class="new-chat-btn" id="newChatBtn">+ New Chat</button>
+      <div class="sidebar-label">Recent</div>
+      <ul class="history-list" id="historyList"></ul>
+
+      <!-- Profile button pinned to bottom of sidebar -->
+      <div class="sidebar-footer">
+        <a class="profile-btn" href="/profile" title="My Profile">
+          <span>👤</span>
+          <span>My Profile</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main chat area -->
+    <div class="chat-area">
+
+      <!-- Top bar -->
+      <header class="topbar">
+        <span class="topbar-title">InsightBot</span>
+        <span class="topbar-sub">Powered by Groq + Tavily + Knowledge Base</span>
+        <!-- Toggle logs panel button -->
+        <button class="logs-toggle-btn" id="logsToggleBtn" title="Toggle Logs Panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/>
+          </svg>
+          Logs
+        </button>
+      </header>
+
+      <!-- Chat + Logs wrapper -->
+      <div class="chat-logs-wrapper">
+
+        <!-- Messages -->
+        <div class="messages" id="messages">
+          <div class="welcome" id="welcome">
+            <div class="welcome-icon">💡</div>
+            <h2>Hello! I'm InsightBot</h2>
+            <p>Ask me anything — I'll search the knowledge base or the web and give you a smart answer.</p>
+            <div class="suggestions">
+              <button class="suggestion-chip" onclick="fillQuery(this)">Who is the CEO of Tesla?</button>
+              <button class="suggestion-chip" onclick="fillQuery(this)">Latest news in AI 2026</button>
+              <button class="suggestion-chip" onclick="fillQuery(this)">How does quantum computing work?</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logs panel — hidden by default, toggled via button -->
+        <aside class="logs-panel" id="logsPanel">
+          <div class="logs-panel-header">
+            <span class="logs-panel-title">
+              <span>⚙️</span> Agent Logs
+            </span>
+            <button class="logs-close-btn" id="logsCloseBtn" title="Close">✕</button>
+          </div>
+          <div class="logs-content" id="logsContent">
+            <p class="logs-empty">Logs will appear here after you send a query.</p>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- Input bar -->
+      <div class="input-area">
+        <form class="input-form" id="searchForm">
+          <input
+            type="text"
+            id="queryInput"
+            class="query-input"
+            placeholder="Ask anything..."
+            autocomplete="off"
+          />
+          <button type="submit" class="send-btn" id="sendBtn" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+        <p class="input-hint">Results are summarized from live web searches.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

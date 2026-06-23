@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — InsightBot</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6fb;
+      min-height: 100vh;
+      color: #1a1a2e;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: #16213e;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .topbar-brand span:first-child { font-size: 1.3rem; }
+
+    .topbar-brand span:last-child {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #e8eaf6;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #1f2d4a;
+      color: #c5cae9;
+      border: 1px solid #2a3f6a;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .back-btn:hover { background: #263550; color: #e8eaf6; }
+
+    /* ── Page layout ── */
+    .page {
+      max-width: 860px;
+      margin: 36px auto;
+      padding: 0 20px 60px;
+    }
+
+    .page-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 24px;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      display: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .toast.success { display: block; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .toast.error   { display: block; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+    /* ── Profile Card (View Mode) ── */
+    .profile-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+
+    .profile-banner {
+      height: 100px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+      padding: 0 32px 20px;
+      margin-top: -40px;
+      flex-wrap: wrap;
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #e0e7ff;
+      border: 4px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      flex-shrink: 0;
+    }
+
+    .profile-meta { flex: 1; padding-top: 44px; }
+
+    .profile-meta h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .profile-meta .role {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .profile-meta .location {
+      font-size: 0.82rem;
+      color: #9ca3af;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .edit-btn {
+      margin-left: auto;
+      padding: 9px 20px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      align-self: flex-end;
+      transition: background 0.2s;
+    }
+
+    .edit-btn:hover { background: #4338ca; }
+
+    .profile-body {
+      padding: 0 32px 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .profile-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .profile-section.full { grid-column: 1 / -1; }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+    }
+
+    .section-value {
+      font-size: 0.92rem;
+      color: #374151;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skill-tag {
+      background: #eef2ff;
+      color: #4f46e5;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .fact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fact-item {
+      font-size: 0.88rem;
+      color: #374151;
+      display: flex;
+      gap: 8px;
+    }
+
+    .fact-item::before { content: "✦"; color: #a5b4fc; flex-shrink: 0; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #f3f4f6;
+      margin: 4px 32px;
+    }
+
+    /* ── Edit Form ── */
+    .edit-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+      padding: 32px;
+    }
+
+    .edit-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .edit-card-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .cancel-btn {
+      padding: 8px 16px;
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .cancel-btn:hover { background: #e5e7eb; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full { grid-column: 1 / -1; }
+
+    .form-field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .field-hint {
+      font-weight: 400;
+      color: #9ca3af;
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #1a1a2e;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus { border-color: #4f46e5; }
+
+    .form-actions {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .save-btn {
+      padding: 11px 28px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .save-btn:hover { background: #4338ca; }
+    .save-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    /* Hidden */
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <nav class="topbar">
+    <a class="topbar-brand" href="/">
+      <span>🔍</span>
+      <span>InsightBot</span>
+    </a>
+    <a class="back-btn" href="/">← Back to Chat</a>
+  </nav>
+
+  <div class="page">
+    <div class="toast" id="toast"></div>
+
+    <!-- ── View Mode ── -->
+    <div id="viewMode">
+      <div class="profile-card">
+        <div class="profile-banner"></div>
+        <div class="profile-header">
+          <div class="profile-avatar">👤</div>
+          <div class="profile-meta">
+            <h1 id="v-name">—</h1>
+            <div class="role" id="v-role">—</div>
+            <div class="location">📍 <span id="v-location">—</span></div>
+          </div>
+          <button class="edit-btn" onclick="switchToEdit()">✏️ Edit Profile</button>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="profile-body">
+          <div class="profile-section">
+            <div class="section-label">Department</div>
+            <div class="section-value" id="v-department">—</div>
+          </div>
+          <div class="profile-section">
+            <div class="section-label">Email</div>
+            <div class="section-value" id="v-email">—</div>
+          </div>
+          <div class="profile-section full">
+            <div class="section-label">About</div>
+            <div class="section-value" id="v-about">—</div>
+          </div>
+          <div class="profile-section full">
+            <div class="section-label">Skills &amp; Interests</div>
+            <div class="skill-tags" id="v-skills"></div>
+          </div>
+          <div class="profile-section full">
+            <div class="section-label">Current Project</div>
+            <div class="section-value" id="v-project">—</div>
+          </div>
+          <div class="profile-section">
+            <div class="section-label">Education</div>
+            <div class="section-value" id="v-education">—</div>
+          </div>
+          <div class="profile-section full">
+            <div class="section-label">Fun Facts</div>
+            <div class="fact-list" id="v-facts"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Edit Mode ── -->
+    <div id="editMode" class="hidden">
+      <div class="edit-card">
+        <div class="edit-card-header">
+          <h2>✏️ Edit Profile</h2>
+          <button class="cancel-btn" onclick="switchToView()">Cancel</button>
+        </div>
+        <form id="profileForm">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Full Name</label>
+              <input type="text" id="pf-name" placeholder="e.g. Varshini Prudhvi" />
+            </div>
+            <div class="form-field">
+              <label>Role / Title</label>
+              <input type="text" id="pf-role" placeholder="e.g. Developer" />
+            </div>
+            <div class="form-field">
+              <label>Department</label>
+              <input type="text" id="pf-department" placeholder="e.g. Technology & AI" />
+            </div>
+            <div class="form-field">
+              <label>Location</label>
+              <input type="text" id="pf-location" placeholder="e.g. Hyderabad, India" />
+            </div>
+            <div class="form-field">
+              <label>Work Email</label>
+              <input type="email" id="pf-email" placeholder="e.g. varshini@deloitte.com" />
+            </div>
+            <div class="form-field">
+              <label>Education</label>
+              <input type="text" id="pf-education" placeholder="e.g. B.Tech Computer Science" />
+            </div>
+            <div class="form-field full">
+              <label>About Me</label>
+              <textarea id="pf-about" rows="3" placeholder="A short bio about yourself..."></textarea>
+            </div>
+            <div class="form-field full">
+              <label>Skills &amp; Interests <span class="field-hint">(one per line)</span></label>
+              <textarea id="pf-skills" rows="5" placeholder="Python&#10;Machine Learning&#10;FastAPI&#10;..."></textarea>
+            </div>
+            <div class="form-field full">
+              <label>Current Project</label>
+              <textarea id="pf-project" rows="3" placeholder="Describe what you're currently working on..."></textarea>
+            </div>
+            <div class="form-field full">
+              <label>Fun Facts <span class="field-hint">(one per line)</span></label>
+              <textarea id="pf-facts" rows="3" placeholder="I enjoy building AI apps&#10;..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="save-btn" id="saveBtn">💾 Save & Update Knowledge Base</button>
+            <button type="button" class="cancel-btn" onclick="switchToView()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8000";
+
+    // Redirect to login if not authenticated
+    if (!sessionStorage.getItem("insightbot_user")) {
+      window.location.href = "/login";
+    }
+
+    let profileData = {};
+
+    // ── Load profile on page load ──────────────────────────────
+    async function loadProfile() {
+      try {
+        const res = await fetch(`${API_BASE}/api/profile`);
+        const data = await res.json();
+        if (!data.content) return;
+
+        const lines = data.content.split("\n");
+
+        const get = (prefix) => {
+          const line = lines.find(l => l.startsWith(prefix + ":"));
+          return line ? line.slice(prefix.length + 1).trim() : "";
+        };
+
+        const extract = (heading) => {
+          const idx = lines.findIndex(l => l.trim() === heading);
+          if (idx === -1) return "";
+          const block = [];
+          for (let i = idx + 1; i < lines.length; i++) {
+            const l = lines[i];
+            if (l.trim() === "") { if (block.length) break; continue; }
+            if (/^[A-Z][^:]*:$/.test(l.trim())) break;
+            block.push(l.replace(/^-\s*/, "").trim());
+          }
+          return block.filter(Boolean).join("\n");
+        };
+
+        profileData = {
+          name:       get("Name"),
+          role:       get("Role"),
+          department: get("Department"),
+          location:   get("Location"),
+          email:      get("Email"),
+          education:  get("Education"),
+          about:      extract("About:"),
+          skills:     extract("Skills and Interests:"),
+          project:    extract("Current Project:"),
+          facts:      extract("Fun Facts:"),
+        };
+
+        renderView();
+        fillForm();
+      } catch (e) {
+        console.error("Failed to load profile", e);
+      }
+    }
+
+    function renderView() {
+      const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val || "—";
+      };
+
+      set("v-name",       profileData.name);
+      set("v-role",       profileData.role);
+      set("v-location",   profileData.location);
+      set("v-department", profileData.department);
+      set("v-email",      profileData.email);
+      set("v-about",      profileData.about);
+      set("v-project",    profileData.project);
+      set("v-education",  profileData.education);
+
+      // Skill tags
+      const skillsEl = document.getElementById("v-skills");
+      skillsEl.innerHTML = "";
+      (profileData.skills || "").split("\n").filter(Boolean).forEach(s => {
+        const tag = document.createElement("span");
+        tag.className = "skill-tag";
+        tag.textContent = s.trim();
+        skillsEl.appendChild(tag);
+      });
+
+      // Fun facts
+      const factsEl = document.getElementById("v-facts");
+      factsEl.innerHTML = "";
+      (profileData.facts || "").split("\n").filter(Boolean).forEach(f => {
+        const item = document.createElement("div");
+        item.className = "fact-item";
+        item.textContent = f.trim();
+        factsEl.appendChild(item);
+      });
+    }
+
+    function fillForm() {
+      document.getElementById("pf-name").value       = profileData.name || "";
+      document.getElementById("pf-role").value       = profileData.role || "";
+      document.getElementById("pf-department").value = profileData.department || "";
+      document.getElementById("pf-location").value   = profileData.location || "";
+      document.getElementById("pf-email").value      = profileData.email || "";
+      document.getElementById("pf-education").value  = profileData.education || "";
+      document.getElementById("pf-about").value      = profileData.about || "";
+      document.getElementById("pf-skills").value     = profileData.skills || "";
+      document.getElementById("pf-project").value    = profileData.project || "";
+      document.getElementById("pf-facts").value      = profileData.facts || "";
+    }
+
+    function switchToEdit() {
+      document.getElementById("viewMode").classList.add("hidden");
+      document.getElementById("editMode").classList.remove("hidden");
+      fillForm();
+    }
+
+    function switchToView() {
+      document.getElementById("editMode").classList.add("hidden");
+      document.getElementById("viewMode").classList.remove("hidden");
+    }
+
+    function showToast(msg, type) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = `toast ${type}`;
+      setTimeout(() => { toast.className = "toast"; }, 4000);
+    }
+
+    // ── Save profile ───────────────────────────────────────────
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      const payload = {
+        name:            document.getElementById("pf-name").value,
+        role:            document.getElementById("pf-role").value,
+        department:      document.getElementById("pf-department").value,
+        location:        document.getElementById("pf-location").value,
+        email:           document.getElementById("pf-email").value,
+        about:           document.getElementById("pf-about").value,
+        skills:          document.getElementById("pf-skills").value,
+        current_project: document.getElementById("pf-project").value,
+        education:       document.getElementById("pf-education").value,
+        fun_facts:       document.getElementById("pf-facts").value,
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/profile`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        showToast("✅ " + data.message, "success");
+        // Reload profile and switch back to view
+        await loadProfile();
+        switchToView();
+      } catch (err) {
+        showToast("❌ Could not connect to backend", "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "💾 Save & Update Knowledge Base";
+      }
+    });
+
+    // Load on start
+    loadProfile();
+  </script>
+</body>
+</html>
